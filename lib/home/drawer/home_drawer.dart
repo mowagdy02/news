@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:news/home/drawer/drawerDrop.dart';
+import 'package:news/provider/Theme_mode.dart';
 import 'package:news/utils/app_colors.dart';
 import 'package:news/utils/app_routes.dart';
+import 'package:provider/provider.dart';
 
 class HomeDrawer extends StatefulWidget {
    HomeDrawer({super.key});
@@ -11,7 +13,7 @@ class HomeDrawer extends StatefulWidget {
 }
 
 class _HomeDrawerState extends State<HomeDrawer> {
-  String selectedTheme = "Dark";
+  late String selectedTheme;
   String selectedLanguage = "English";
 
   @override
@@ -19,7 +21,13 @@ class _HomeDrawerState extends State<HomeDrawer> {
     final theme = Theme.of(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-
+    var appThemeProvider = Provider.of<AppThemeProvider>(context);
+    if(appThemeProvider.appTheme == ThemeMode.dark){
+      selectedTheme = "Dark";
+    }
+    else{
+      selectedTheme = "Light";
+    }
     return Drawer(
       backgroundColor: AppColors.blackColor,
       child: Column(
@@ -59,7 +67,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   SizedBox(width: width * 0.03),
                   Text(
                     "Go To Home",
-                    style: theme.textTheme.titleMedium,
+                    style: theme.textTheme.titleMedium!.copyWith(
+                        color: AppColors.whiteColor
+                    ),
                   ),
                 ],
               ),
@@ -76,6 +86,13 @@ class _HomeDrawerState extends State<HomeDrawer> {
             onChanged: (value) {
               setState(() {
                 selectedTheme = value!;
+                if (selectedTheme == "Dark"){
+                  appThemeProvider.changeTheme(ThemeMode.dark);
+                }
+                else{
+                  appThemeProvider.changeTheme(ThemeMode.light);
+
+                }
               });
             },
           ),

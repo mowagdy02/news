@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:news/api/api_manager.dart';
+import 'package:news/home/%20news/article_screen.dart';
 import 'package:news/home/%20news/news_item.dart';
 import 'package:news/home/error_widget.dart';
 import 'package:news/home/loading_widget.dart';
 import 'package:news/models/news_response.dart';
 import 'package:news/models/source_response.dart';
+import 'package:news/utils/app_colors.dart';
 import 'package:news/utils/app_styles.dart';
 
 class NewsWidget extends StatefulWidget {
   final Source source;
-  const NewsWidget({super.key,required this.source});
+
+  NewsWidget({super.key, required this.source});
 
   @override
   State<NewsWidget> createState() => _NewsWidgetState();
@@ -18,37 +21,140 @@ class NewsWidget extends StatefulWidget {
 class _NewsWidgetState extends State<NewsWidget> {
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<NewsResponse>(future: ApiManager.getNews(widget.source.id??""),
-        builder: (context, snapshot) {
-          if(snapshot.connectionState == ConnectionState.waiting){
-            return LoadingWidget();
-          }
-          else if(snapshot.hasError){
-            return MainErrorWidget(error: "Something went wrong",
-                onPressed: () {
-              ApiManager.getNews(widget.source.id??"");
-              setState(() {
+    return FutureBuilder<NewsResponse>(
+      future: ApiManager.getNews(widget.source.id ?? ""),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return LoadingWidget();
+        } else if (snapshot.hasError) {
+          return MainErrorWidget(
+            error: "Something went wrong",
+            onPressed: () {
+              ApiManager.getNews(widget.source.id ?? "");
+              setState(() {});
+            },
+          );
+        }
+        if (snapshot.data?.status == "error") {
+          return MainErrorWidget(
+            error: snapshot.data!.message!,
+            onPressed: () {
+              ApiManager.getNews(widget.source.id ?? "");
+              setState(() {});
+            },
+          );
+        }
+        var newsList = snapshot.data?.articles ?? [];
+        if (newsList.isEmpty) {
+          return Center(
+            child: Text(
+              "No Sources Found",
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+          );
+        }
+        return ListView.builder(
+          itemBuilder: (context, index) {
+            return InkWell(
+              onTap: () {
+                showNewsBottomSheet(context, newsList[index]);
+              },
+              child: NewsItem(news: newsList[index]),
+            );
+          },
+          itemCount: newsList.length,
+        );
+      },
+    );
+  }
 
-              });
-                },);
-          }
-          if(snapshot.data?.status == "error"){
-            return MainErrorWidget(error: snapshot.data!.message!,
-              onPressed: () {
-                ApiManager.getNews(widget.source.id??"");
-                setState(() {
+  void showNewsBottomSheet(BuildContext context, News news) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.transparentColor,
+      isScrollControlled: true,
+      builder: (context) {
+        final theme = Theme.of(context);
+        final height = MediaQuery.of(context).size.height;
 
-                });
-              },);
-          }
-          var newsList = snapshot.data?.articles??[];
-          if(newsList.isEmpty){
-            return Center(child: Text("No Sources Found",
-              style: Theme.of(context).textTheme.headlineLarge,),);
-          }
-          return ListView.builder(itemBuilder: (context, index) {
-            return NewsItem(news: newsList[index]);
-          },itemCount: newsList.length,);
-        },);
+        return Container(
+          height: height * 0.5,
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark? AppColors.whiteColor: AppColors.blackColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                margin: EdgeInsets.all(5),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                  child: Image.network(
+                    news.urlToImage ?? "",
+                    height: height * 0.3,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Text(
+                            news.content ?? "",
+                            style: theme.textTheme.labelLarge!.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 12),
+
+                      /// Button
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(context).brightness == Brightness.dark?
+                            AppColors.blackColor:AppColors.whiteColor,
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    ArticleWebViewScreen(url: news.url ?? ""),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            "View Full Article",
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

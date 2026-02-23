@@ -35,7 +35,9 @@ class DrawerDropdownSection extends StatelessWidget {
               SizedBox(width: width * 0.02),
               Text(
                 title,
-                style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleMedium!.copyWith(
+                  color: AppColors.whiteColor
+                ),
               ),
             ],
           ),
@@ -60,7 +62,9 @@ class DrawerDropdownSection extends StatelessWidget {
                   Icons.keyboard_arrow_down,
                   color: AppColors.whiteColor,
                 ),
-                style: theme.textTheme.bodyLarge,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                    color: AppColors.whiteColor
+                ),
                 isExpanded: true,
                 items: items
                     .map(
