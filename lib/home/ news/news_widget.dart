@@ -8,6 +8,9 @@ import 'package:news/models/news_response.dart';
 import 'package:news/models/source_response.dart';
 import 'package:news/utils/app_colors.dart';
 import 'package:news/utils/app_styles.dart';
+import 'package:provider/provider.dart';
+
+import '../../provider/Theme_mode.dart';
 
 class NewsWidget extends StatefulWidget {
   final Source source;
@@ -21,6 +24,7 @@ class NewsWidget extends StatefulWidget {
 class _NewsWidgetState extends State<NewsWidget> {
   @override
   Widget build(BuildContext context) {
+    var appThemeProvider = Provider.of<AppThemeProvider>(context);
     return FutureBuilder<NewsResponse>(
       future: ApiManager.getNews(widget.source.id ?? ""),
       builder: (context, snapshot) {
@@ -76,11 +80,12 @@ class _NewsWidgetState extends State<NewsWidget> {
       builder: (context) {
         final theme = Theme.of(context);
         final height = MediaQuery.of(context).size.height;
+        var appThemeProvider = Provider.of<AppThemeProvider>(context);
 
         return Container(
           height: height * 0.5,
           decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark? AppColors.whiteColor: AppColors.blackColor,
+            color: appThemeProvider.appTheme == ThemeMode.dark? AppColors.whiteColor: AppColors.blackColor,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
@@ -123,7 +128,7 @@ class _NewsWidgetState extends State<NewsWidget> {
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).brightness == Brightness.dark?
+                            backgroundColor: appThemeProvider.appTheme == ThemeMode.dark?
                             AppColors.blackColor:AppColors.whiteColor,
                             padding: EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(

@@ -84,7 +84,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
             value: selectedTheme,
             items:  ["Dark", "Light"],
             onChanged: (value) {
-              setState(() {
+
                 selectedTheme = value!;
                 if (selectedTheme == "Dark"){
                   appThemeProvider.changeTheme(ThemeMode.dark);
@@ -93,7 +93,9 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   appThemeProvider.changeTheme(ThemeMode.light);
 
                 }
-              });
+                setState(() {
+
+                });
             },
           ),
 
