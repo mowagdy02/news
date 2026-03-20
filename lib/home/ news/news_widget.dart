@@ -1,15 +1,18 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:news/api/api_constants.dart';
 import 'package:news/api/api_manager.dart';
+import 'package:news/api/retrofit/retrofit_services.dart';
 import 'package:news/home/%20news/article_screen.dart';
 import 'package:news/home/%20news/news_item.dart';
 import 'package:news/home/error_widget.dart';
 import 'package:news/home/loading_widget.dart';
-import 'package:news/models/news_response.dart';
-import 'package:news/models/source_response.dart';
 import 'package:news/utils/app_colors.dart';
 import 'package:news/utils/app_styles.dart';
 import 'package:provider/provider.dart';
 
+import '../../api/retrofit/model/news/news.dart' show News;
+import '../../api/retrofit/model/sources/source.dart';
 import '../../provider/Theme_mode.dart';
 
 class NewsWidget extends StatefulWidget {
@@ -25,8 +28,8 @@ class _NewsWidgetState extends State<NewsWidget> {
   @override
   Widget build(BuildContext context) {
     var appThemeProvider = Provider.of<AppThemeProvider>(context);
-    return FutureBuilder<NewsResponse>(
-      future: ApiManager.getNews(widget.source.id ?? ""),
+    return FutureBuilder(
+      future:RetrofitServices(Dio()).getNews(ApiConstants.apiKey, widget.source.id??""),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return LoadingWidget();
@@ -34,20 +37,20 @@ class _NewsWidgetState extends State<NewsWidget> {
           return MainErrorWidget(
             error: "Something went wrong",
             onPressed: () {
-              ApiManager.getNews(widget.source.id ?? "");
+              RetrofitServices(Dio()).getNews(ApiConstants.apiKey, widget.source.id??"");
               setState(() {});
             },
           );
         }
-        if (snapshot.data?.status == "error") {
-          return MainErrorWidget(
-            error: snapshot.data!.message!,
-            onPressed: () {
-              ApiManager.getNews(widget.source.id ?? "");
-              setState(() {});
-            },
-          );
-        }
+        // if (snapshot.data?.status == "error") {
+        //   return MainErrorWidget(
+        //     error: snapshot.data!.message!,
+        //     onPressed: () {
+        //       ApiManager.getNewsDio(widget.source.id ?? "");
+        //       setState(() {});
+        //     },
+        //   );
+        // }
         var newsList = snapshot.data?.articles ?? [];
         if (newsList.isEmpty) {
           return Center(

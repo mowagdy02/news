@@ -1,8 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../api/retrofit/model/news/news.dart';
 import 'package:news/home/loading_widget.dart';
-import 'package:news/models/news_response.dart';
+
 import 'package:news/utils/app_styles.dart';
 
 class NewsItem extends StatelessWidget {

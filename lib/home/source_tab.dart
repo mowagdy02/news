@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:news/models/source_response.dart';
 import 'package:news/utils/app_styles.dart';
+
+import '../api/retrofit/model/sources/source.dart';
+
 
 class SourceTab extends StatelessWidget {
   final Source source;
